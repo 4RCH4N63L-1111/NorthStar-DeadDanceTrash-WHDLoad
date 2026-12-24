@@ -1,0 +1,10 @@
+# third-party material: the demo disk and its image, WHDLoad's include files
+*.adf
+*.dms
+Disk.1
+src/include/
+# Kickstart ROMs (copyrighted)
+*.rom
+# WHDLoad dumps
+.whdl_*
+__pycache__/

@@ -1,0 +1,115 @@
+Dead Dance Trash - WHDLoad install
+==================================
+
+Demo:        Dead Dance Trash (the "Dead Dance Thrash Demodisk")
+Group:       NorthStar, 1990
+             code Flysry, music Moby, graphics Lecostrike/Raistlin,
+             trackdisk/bootloader Raistlin
+Install:     version 1.0 (24.12.2026)
+
+Requirements
+------------
+- WHDLoad 17 or newer (developed and tested with WHDLoad 20.1)
+- Kickstart 2.0 or newer, as WHDLoad itself needs it (on Kickstart 1.3
+  WHDLoad doesn't start: "Unable to load C:WHDLoad: Error code 121")
+- 512 KB chip memory for the demo, plus memory for WHDLoad itself
+  (a 1 MB chip / 2 MB fast A500 or any better machine)
+- any CPU from 68000 to 68060
+
+Installing
+----------
+Double click "Install" in the "DeadDanceTrash Install" drawer. It needs
+- Commodore's Installer (on the Workbench 3.x disks or the Install disk)
+- WHDLoad and DIC in the path (both are in the WHDLoad package, DIC
+  creates the disk image)
+- the original disk; it is read as a whole into the file "Disk.1"
+  (901120 bytes). It has no AmigaDOS file system, so the installer can't
+  check it is the right disk. To install from another drive than DF0:,
+  start Install with the user level Average or Expert.
+Instead of using the installer you can also make the drawer yourself:
+copy DeadDanceTrash.slave, DeadDanceTrash.inf renamed to
+DeadDanceTrash.info, this ReadMe and an image of the disk named Disk.1
+into a new drawer.
+
+Starting
+--------
+Double click the "DeadDanceTrash" icon in the installed drawer, or from
+the Shell:  WHDLoad DeadDanceTrash.slave PRELOAD
+
+The demo runs forever (its effect list loops), press F10 to quit.
+The quit key can be changed with the WHDLoad option QuitKey.
+
+What the slave does
+-------------------
+- loads the three boot stages and the ten IFF pictures via WHDLoad
+  instead of trackdisk.device, removes all other OS calls
+- fixes for fast CPUs, caches and 68040/68060:
+  * self modifying jump in the effect sequencer
+  * self modifying jump to the old level 3 vector in the main VBI
+  * the music replayer kept its counters (speed, tick, song and pattern
+    position, DMA mask, break flag) inside its own instructions; these
+    are now read as data, so the music plays at the right speed with
+    instruction caches and with the 68060 prefetch
+  * main loops waited for one raster line and ran several times per
+    frame on fast CPUs; they now run as often as on a 68000, including
+    the two places where a 68000 calls a short delay routine several
+    times per frame (intro texts, picture display)
+  * blitter registers were written while the blitter was still busy
+    (on a 68000 the CPU work overlaps the blits); waits added
+  * the frame loop and blitter fixes are only used on a 68020 or
+    better, a 68000 runs the original code and so has exactly the
+    original timing
+  * INTREQ acknowledge directly before RTE (double interrupts on
+    68040/68060)
+- the picture at the end of the intro stays on screen for 4 seconds, as
+  long as the original took to load the next part from floppy
+- keyboard handler for the quit key (the demo never reads the keyboard)
+- instruction cache enabled for chip memory (override with NoCache)
+
+Tested
+------
+WHDLoad 20.1 under FS-UAE 3.2.35, started from the Shell, demo watched
+into the main part, then quit with F10:
+  Kickstart 2.04 (37.175)  A500+  68000, 1 MB chip only, cycle exact  ok
+  Kickstart 3.1  (40.068)  A1200  68020, 4 MB fast, cycle exact       ok
+  Kickstart 3.1  (40.068)  A1200  68060, caches                       ok
+  Kickstart 3.1  (40.070)  A4000  68040, caches                       ok
+  Kickstart 3.1  (40.070)  A4000  68060, caches                       ok
+  Kickstart 1.3  (34.005)  A500   WHDLoad refuses to load (see above)
+Every run returned to the Shell with return code 0.
+
+The installer was tested on Workbench 3.1 (Kickstart 3.1, A1200) with
+Installer 44.10: started from its icon, installed from the original
+disk in DF0: (Disk.1 identical to the original), then the demo was
+started from the installed icon and quit with F10 back to Workbench.
+
+Timing and sound: the sound was recorded from the emulator and compared
+with the original disk running on a cycle exact A500. On a 68000 and on
+a 68060 both tunes have the original length and speed, and every part
+of the demo (texts, effects, pictures) lasts as long as on the original,
+within a second. These runs used the AROS ROM; earlier builds were also
+run on 68020, 68030, 68040 and 68060 with JIT under AROS.
+
+The slave was also run in a 68000 emulator against the original disk:
+no remaining self modifying code, no CPU instructions which a 68060
+lacks (MOVEP, 64 bit MUL/DIV, CAS2, CHK2/CMP2), music speed identical
+to a 68000.
+
+Note for emulator users: with the AROS ROM instead of a Kickstart, on
+an emulated A3000/A4000 with a 68060, WHDLoad itself stops with a bus
+error before the slave starts (with any slave), while probing $A10000
+for the HRTmon built into WinUAE. This does not happen with a real
+Kickstart 3.1.
+
+Not tested: Kickstart 3.2 and 3.9, installing from an ADF or a
+different drive.
+
+Source
+------
+The slave source (vasm, Motorola syntax) is in the "src" drawer of the
+install package. It needs the include files from the WHDLoad developer
+package.
+
+History
+-------
+1.0 (24.12.2026)  first release
