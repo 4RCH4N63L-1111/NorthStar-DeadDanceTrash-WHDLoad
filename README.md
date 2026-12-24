@@ -6,6 +6,10 @@ Lecostrike and Raistlin. It runs the trackloading demo from hard disk and fixes
 the self-modifying code and timing that stopped it working properly on anything
 faster than a 68000.
 
+[![Dead Dance Trash running: click to watch the whole demo on YouTube](DeadDanceTrash.gif)](https://www.youtube.com/watch?v=cEBUMMXl6cE)
+
+*Click the animation to watch the whole demo on YouTube (video by arps' Mostly Demoscene).*
+
 ## Installing
 
 You need the original Dead Dance Trash disk; it is not included here.
